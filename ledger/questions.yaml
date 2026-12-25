@@ -1,0 +1,36 @@
+# Add entries with `python -m htpf`. Never edit or delete an entry.
+- id: q0001
+  at: '2026-12-25T07:31:59Z'
+  question: On world questions settled in 2027, will the average of my forecast and the AI
+    panel's score better than the AI panel alone?
+  criteria: Sign of the gap for 'Me and AI averaged vs AI panel' in 'python -m htpf
+    score' on 2027-12-31. Void below 50 shared questions.
+  deadline: '2027-12-31'
+  kind: premise
+  domain: project
+- id: q0002
+  at: '2026-12-25T07:31:59Z'
+  question: Will at least 100 world questions be settled yes or no by the end of 2027?
+  criteria: The count of world questions settled in 'python -m htpf score' on 2027-12-31.
+    Importance, premise and market questions do not count.
+  deadline: '2027-12-31'
+  kind: premise
+  domain: project
+- id: q0003
+  at: '2026-12-25T07:31:59Z'
+  question: Will picked candidates pass the 3-month importance test at least 20 percentage
+    points more often than those passed over?
+  criteria: The 3-month lines under Selection in 'python -m htpf score' on 2027-12-31. Void
+    if either group has fewer than 20 checks.
+  deadline: '2027-12-31'
+  kind: premise
+  domain: project
+- id: q0004
+  at: '2026-12-25T07:32:00Z'
+  question: On world questions shared with think tanks and settled by the end of 2027, will
+    the team rank outcomes better than they do?
+  criteria: The ranking score of team against thinktank, both computed on their shared questions
+    only, on 2027-12-31. Void below 20 shared settled questions.
+  deadline: '2027-12-31'
+  kind: premise
+  domain: project

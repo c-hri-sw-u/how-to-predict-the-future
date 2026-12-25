@@ -1,0 +1,65 @@
+# Everything that is a choice rather than a rule lives here. Adding an opponent, a data
+# source or a combined forecast needs no code change.
+
+title: How to Predict the Future
+beat: AI and what it changes
+
+kinds: [event, trend, importance, premise, market]
+
+# blind: refused until my own forecast on the question is recorded.
+# note: a source must be quoted.
+forecasters:
+  base_rate: {label: Base rate}
+  me: {label: Me}
+  ai: {label: AI panel, blind: true}
+  team: {label: Team, blind: true}
+  market: {label: Markets, blind: true}
+  crowd: {label: Crowds, blind: true}
+  cfr: {label: CFR survey, blind: true, note: true}
+  eurasia: {label: Eurasia Group, blind: true, note: true}
+
+# Computed from the forecasts above, never entered by hand. Methods are in
+# htpf/algorithms/aggregate.py. any: true means one available member is enough.
+derived:
+  me+ai: {label: Me and AI averaged, from: [me, ai], method: mean}
+  ai_calibrated: {label: AI panel recalibrated, from: [ai], method: platt}
+  pool: {label: Weighted pool, from: [me, ai, market], method: hedge}
+  thinktank: {label: Think tanks, from: [cfr, eurasia], method: mean, any: true}
+
+# The first name is the one being tested.
+comparisons:
+  - [team, thinktank]
+  - [team, market]
+  - [team, crowd]
+  - [team, base_rate]
+  - [me, ai]
+  - [me+ai, ai]
+  - [ai_calibrated, ai]
+  - [pool, team]
+
+# Where outside numbers come from, and which forecaster they count as.
+sources:
+  polymarket: {as: market}
+  kalshi: {as: market}
+  manifold: {as: crowd}
+  metaculus: {as: crowd, token_env: METACULUS_TOKEN}
+# Adjusted daily closes, for market tests and event studies.
+prices: {provider: tiingo, token_env: TIINGO_TOKEN, benchmark: SPY}
+record_move: 0.10   # after the first snapshot, record another only after a move this large
+
+# Fixed on 2026-12-25, before any think tank number was entered.
+words:
+  high: 0.75
+  moderate: 0.50
+  low: 0.20
+  listed: 0.75
+
+settings:
+  short_days: 92        # horizon up to this is short
+  medium_days: 366      # up to this is medium, beyond is long
+  min_clusters: 20      # below this no verdict is given
+  alpha: 0.05
+  platt_min: 50         # settled questions needed before recalibrating
+  mechanism_odds: 10    # evidence needed to support or retire a mechanism
+  scenario_temper: 0.5  # signposts overlap, so each counts for half
+  break_run_length: 200 # a false alarm at most about once in this many questions
