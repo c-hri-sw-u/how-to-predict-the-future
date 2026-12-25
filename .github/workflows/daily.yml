@@ -1,0 +1,67 @@
+name: daily
+# Pulls market numbers, settles market tests, and rebuilds the public scoreboard.
+on:
+  schedule:
+    - cron: "17 11 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: daily
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  scoreboard:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Pull outside numbers
+        if: github.event_name != 'push'
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          TIINGO_TOKEN: ${{ secrets.TIINGO_TOKEN }}
+        run: |
+          python -m htpf sync | tee sync.log
+          { echo '```'; cat sync.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          rm sync.log
+          python -m htpf check --base HEAD
+      - name: Save them
+        if: github.event_name != 'push'
+        run: |
+          git add ledger/*.auto.yaml
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -m "Record outside numbers"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - run: python -m htpf site --out build
+      - name: Is GitHub Pages switched on?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Set Settings > Pages > Source to GitHub Actions to publish the scoreboard."
+          fi
+      - if: steps.pages.outputs.on == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+      - if: steps.pages.outputs.on == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4

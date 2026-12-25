@@ -1,0 +1,23 @@
+# Candidates for YYYY-MM. List 12 to 15 before choosing, then set selected: true on five.
+# At least four must be slow trends. Keep the ones you pass over: they show what you miss.
+# p_3m and p_12m: probability that the importance test in METHOD.md is met at that point.
+# noticed: the day it entered this list.
+# first_signal: earliest public trace. Fill in at the 3-month check.
+# mainstream: first day on Wikipedia's Current events portal. Leave empty if it never was.
+# asset, happened: optional. A ticker that should react, and the day the news broke. Name the
+# asset when you list the candidate, not after seeing the price.
+
+- id: YYYY-MM-01
+  title:
+  type: event          # event or trend
+  layer:               # nature, people, demography, institutions, technology, attention
+  domain:
+  selected: false
+  p_3m:
+  p_12m:
+  noticed:
+  first_signal:
+  mainstream:
+  asset:
+  happened:
+  why:                 # one sentence: what would have gone differently without it
